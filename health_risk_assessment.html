@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health Risk Assessment System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Clash+Display:wght@400;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f7f4ef;
+  --cream: #ede9e1;
+  --card: #ffffff;
+  --border: #e0dbd0;
+  --text: #1a1510;
+  --muted: #8a8070;
+  --red: #c0392b;
+  --red-soft: #f8ede9;
+  --amber: #c47a1b;
+  --amber-soft: #fdf3e3;
+  --teal: #1a7f6a;
+  --teal-soft: #e6f5f1;
+  --heart: #e63946;
+  --diabetes: #e07b39;
+  --obesity: #2a9d8f;
+  --low: #2d6a4f;
+  --moderate: #e9c46a;
+  --high: #f4a261;
+  --critical: #e63946;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Instrument Sans', sans-serif;
+  min-height: 100vh;
+  background-image: radial-gradient(circle at 20% 50%, rgba(192,57,43,0.04) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 20%, rgba(26,127,106,0.04) 0%, transparent 50%),
+                    radial-gradient(circle at 60% 80%, rgba(196,122,27,0.04) 0%, transparent 40%);
+}
+
+.page-wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+}
+
+/* ── Header ── */
+header {
+  margin-bottom: 52px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.eyebrow span {
+  width: 28px; height: 1px;
+  background: var(--muted);
+  display: inline-block;
+}
+
+h1 {
+  font-family: 'Clash Display', sans-serif;
+  font-size: clamp(40px, 7vw, 72px);
+  font-weight: 700;
+  line-height: 1.0;
+  letter-spacing: -2px;
+  color: var(--text);
+}
+
+h1 em {
+  font-style: normal;
+  color: var(--red);
+  position: relative;
+}
+
+h1 em::after {
+  content: '';
+  position: absolute;
+  bottom: 4px; left: 0; right: 0;
+  height: 3px;
+  background: var(--heart);
+  border-radius: 2px;
+  opacity: 0.3;
+}
+
+.tagline {
+  margin-top: 16px;
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 480px;
+  line-height: 1.6;
+}
+
+/* ── Input Card ── */
+.input-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 36px;
+  margin-bottom: 32px;
+  box-shadow: 0 2px 24px rgba(26,21,16,0.06);
+}
+
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 600px) { .inputs-grid { grid-template-columns: 1fr; } }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--text);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.field label .unit {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+input[type=number], select {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-family: 'DM Mono', monospace;
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+  appearance: none;
+}
+
+input[type=number]:focus, select:focus {
+  border-color: var(--heart);
+  box-shadow: 0 0 0 3px rgba(230,57,70,0.08);
+}
+
+input[type=number]::placeholder { color: #bbb; }
+
+/* Slider */
+.slider-field { grid-column: 1 / -1; }
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 600px) { .slider-row { grid-template-columns: 1fr; } }
+
+.slider-wrap { display: flex; flex-direction: column; gap: 8px; }
+
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.slider-header label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.slider-val-box {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 10px;
+  color: var(--text);
+  min-width: 60px;
+  text-align: center;
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  height: 5px;
+  background: var(--border);
+  border-radius: 3px;
+  padding: 0;
+  border: none;
+  width: 100%;
+  cursor: pointer;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--heart);
+  box-shadow: 0 2px 8px rgba(230,57,70,0.3);
+  cursor: pointer;
+  border: 2px solid #fff;
+}
+
+/* Gender select */
+select option { background: white; }
+
+/* Calculate button */
+.calc-btn {
+  width: 100%;
+  margin-top: 28px;
+  background: var(--text);
+  color: #fff;
+  border: none;
+  padding: 16px 32px;
+  border-radius: 10px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.25s;
+  letter-spacing: 0.3px;
+}
+
+.calc-btn:hover {
+  background: var(--heart);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(230,57,70,0.25);
+}
+
+.calc-btn:active { transform: translateY(0); }
+
+.btn-icon { font-size: 18px; }
+
+/* ── Results ── */
+.results { display: none; }
+.results.show { display: block; animation: rise 0.5s ease both; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Three risk cards */
+.risk-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 700px) { .risk-cards { grid-template-columns: 1fr; } }
+
+.risk-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.risk-card:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(0,0,0,0.08); }
+
+.risk-card-accent {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+
+.risk-card.heart .risk-card-accent { background: var(--heart); }
+.risk-card.diabetes .risk-card-accent { background: var(--diabetes); }
+.risk-card.obesity .risk-card-accent { background: var(--obesity); }
+
+.risk-icon { font-size: 28px; margin-bottom: 12px; }
+
+.risk-type {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.risk-score-big {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -2px;
+  margin-bottom: 4px;
+}
+
+.risk-card.heart .risk-score-big { color: var(--heart); }
+.risk-card.diabetes .risk-score-big { color: var(--diabetes); }
+.risk-card.obesity .risk-score-big { color: var(--obesity); }
+
+.risk-label {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.risk-label.low { background: #e6f5f0; color: var(--low); }
+.risk-label.moderate { background: #fdf6dc; color: #a07800; }
+.risk-label.high { background: #fef0e6; color: #c05000; }
+.risk-label.critical { background: #fde8ea; color: var(--critical); }
+
+.risk-mini-bar {
+  height: 5px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.risk-mini-fill {
+  height: 100%;
+  border-radius: 3px;
+  width: 0;
+  transition: width 1.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.risk-card.heart .risk-mini-fill { background: var(--heart); }
+.risk-card.diabetes .risk-mini-fill { background: var(--diabetes); }
+.risk-card.obesity .risk-mini-fill { background: var(--obesity); }
+
+.risk-desc { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 10px; }
+
+/* BMI display */
+.bmi-strip {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 28px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.bmi-val {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.bmi-info { flex: 1; min-width: 180px; }
+
+.bmi-label-txt {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.bmi-category {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.bmi-scale {
+  flex: 2;
+  min-width: 220px;
+}
+
+.bmi-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(to right, #2d6a4f 0%, #52b788 20%, #f9c74f 40%, #f4a261 65%, #e63946 100%);
+  position: relative;
+  margin-bottom: 6px;
+}
+
+.bmi-pointer {
+  position: absolute;
+  top: -4px;
+  width: 16px; height: 16px;
+  background: white;
+  border: 2.5px solid var(--text);
+  border-radius: 50%;
+  transform: translateX(-50%);
+  transition: left 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.bmi-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+/* Charts row */
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 700px) { .charts-row { grid-template-columns: 1fr; } }
+
+.chart-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.chart-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.chart-wrap { height: 220px; position: relative; }
+
+/* Recommendations */
+.rec-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  margin-bottom: 16px;
+}
+
+.rec-title {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  margin-bottom: 20px;
+}
+
+.rec-group { margin-bottom: 20px; }
+
+.rec-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rec-group-title .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.rec-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.rec-item:last-child { border-bottom: none; }
+
+.rec-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  min-width: 24px;
+  padding-top: 1px;
+}
+
+.rec-text { font-size: 14px; line-height: 1.55; color: #3a3028; }
+
+/* Overall score bar */
+.overall-bar {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 28px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.overall-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.overall-track {
+  flex: 1;
+  min-width: 200px;
+  height: 10px;
+  background: var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.overall-fill {
+  height: 100%;
+  border-radius: 5px;
+  width: 0;
+  transition: width 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.overall-score-txt {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  flex-shrink: 0;
+}
+
+.overall-risk-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 14px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+
+/* Disclaimer */
+.disclaimer {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 40px;
+  line-height: 1.7;
+  letter-spacing: 0.3px;
+}
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- Header -->
+  <header>
+    <div class="eyebrow"><span></span> Medical Probability Engine <span></span></div>
+    <h1>Health <em>Risk</em><br>Assessment</h1>
+    <p class="tagline">Enter your vitals below. Our probability model scores your risk for Heart Disease, Diabetes &amp; Obesity — instantly.</p>
+  </header>
+
+  <!-- Input Card -->
+  <div class="input-card">
+    <div class="section-label">Patient Vitals</div>
+    <div class="inputs-grid">
+
+      <div class="field">
+        <label>Age <span class="unit">years</span></label>
+        <input type="number" id="age" placeholder="e.g. 45" min="1" max="120">
+      </div>
+
+      <div class="field">
+        <label>Gender</label>
+        <select id="gender">
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Weight <span class="unit">kg</span></label>
+        <input type="number" id="weight" placeholder="e.g. 75" min="20" max="300">
+      </div>
+
+      <div class="field">
+        <label>Height <span class="unit">cm</span></label>
+        <input type="number" id="height" placeholder="e.g. 170" min="100" max="250">
+      </div>
+
+      <div class="field">
+        <label>Fasting Blood Sugar <span class="unit">mg/dL</span></label>
+        <input type="number" id="sugar" placeholder="e.g. 95" min="50" max="600">
+      </div>
+
+      <div class="field">
+        <label>Total Cholesterol <span class="unit">mg/dL</span></label>
+        <input type="number" id="cholesterol" placeholder="e.g. 200" min="50" max="600">
+      </div>
+
+    </div>
+
+    <!-- BP Sliders -->
+    <div style="margin-top:24px">
+      <div class="section-label">Blood Pressure</div>
+      <div class="slider-row">
+        <div class="slider-wrap">
+          <div class="slider-header">
+            <label>Systolic BP</label>
+            <span class="slider-val-box" id="sysVal">120 mmHg</span>
+          </div>
+          <input type="range" id="systolic" min="80" max="200" value="120"
+            oninput="document.getElementById('sysVal').textContent=this.value+' mmHg'">
+        </div>
+        <div class="slider-wrap">
+          <div class="slider-header">
+            <label>Diastolic BP</label>
+            <span class="slider-val-box" id="diaVal">80 mmHg</span>
+          </div>
+          <input type="range" id="diastolic" min="50" max="130" value="80"
+            oninput="document.getElementById('diaVal').textContent=this.value+' mmHg'">
+        </div>
+      </div>
+    </div>
+
+    <!-- Lifestyle -->
+    <div style="margin-top:28px">
+      <div class="section-label">Lifestyle Factors</div>
+      <div class="inputs-grid">
+        <div class="field">
+          <label>Smoking Status</label>
+          <select id="smoking">
+            <option value="0">Non-Smoker</option>
+            <option value="1">Ex-Smoker</option>
+            <option value="2">Current Smoker</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Physical Activity</label>
+          <select id="activity">
+            <option value="3">High (5+ days/week)</option>
+            <option value="2">Moderate (2–4 days)</option>
+            <option value="1">Low (1 day/week)</option>
+            <option value="0">Sedentary</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Family History of Heart Disease</label>
+          <select id="familyHeart">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Family History of Diabetes</label>
+          <select id="familyDiabetes">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="assess()">
+      <span class="btn-icon">🫀</span> Assess My Health Risk
+    </button>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="results">
+
+    <!-- BMI Strip -->
+    <div class="bmi-strip" id="bmiStrip">
+      <div>
+        <div class="bmi-label-txt">Your BMI</div>
+        <div class="bmi-val" id="bmiVal">—</div>
+      </div>
+      <div class="bmi-info">
+        <div class="bmi-label-txt">Category</div>
+        <div class="bmi-category" id="bmiCat">—</div>
+      </div>
+      <div class="bmi-scale">
+        <div class="bmi-track">
+          <div class="bmi-pointer" id="bmiPointer" style="left:0%"></div>
+        </div>
+        <div class="bmi-scale-labels">
+          <span>Underweight</span><span>Normal</span><span>Overweight</span><span>Obese</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overall Risk -->
+    <div class="overall-bar">
+      <div class="overall-label">Overall Health Risk</div>
+      <div class="overall-track"><div class="overall-fill" id="overallFill"></div></div>
+      <div class="overall-score-txt" id="overallScoreTxt">—</div>
+      <div class="overall-risk-badge" id="overallBadge">—</div>
+    </div>
+
+    <!-- 3 Risk Cards -->
+    <div class="risk-cards">
+      <div class="risk-card heart">
+        <div class="risk-card-accent"></div>
+        <div class="risk-icon">❤️</div>
+        <div class="risk-type">Heart Disease Risk</div>
+        <div class="risk-score-big" id="heartScore">0</div>
+        <div class="risk-label" id="heartLabel">—</div>
+        <div class="risk-mini-bar"><div class="risk-mini-fill" id="heartBar"></div></div>
+        <div class="risk-desc" id="heartDesc">—</div>
+      </div>
+      <div class="risk-card diabetes">
+        <div class="risk-card-accent"></div>
+        <div class="risk-icon">🩸</div>
+        <div class="risk-type">Diabetes Risk</div>
+        <div class="risk-score-big" id="diabScore">0</div>
+        <div class="risk-label" id="diabLabel">—</div>
+        <div class="risk-mini-bar"><div class="risk-mini-fill" id="diabBar"></div></div>
+        <div class="risk-desc" id="diabDesc">—</div>
+      </div>
+      <div class="risk-card obesity">
+        <div class="risk-card-accent"></div>
+        <div class="risk-icon">⚖️</div>
+        <div class="risk-type">Obesity Risk</div>
+        <div class="risk-score-big" id="obScore">0</div>
+        <div class="risk-label" id="obLabel">—</div>
+        <div class="risk-mini-bar"><div class="risk-mini-fill" id="obBar"></div></div>
+        <div class="risk-desc" id="obDesc">—</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">Risk Comparison</div>
+        <div class="chart-wrap"><canvas id="radarChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Vitals vs Normal Range</div>
+        <div class="chart-wrap"><canvas id="gaugeChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">Risk Factor Breakdown</div>
+        <div class="chart-wrap"><canvas id="barChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Health Score Distribution</div>
+        <div class="chart-wrap"><canvas id="donutChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="rec-card">
+      <div class="rec-title">Personalized Recommendations</div>
+      <div id="recContent"></div>
+    </div>
+
+    <div class="disclaimer">
+      ⚠ This tool is for informational purposes only and does not constitute medical advice.<br>
+      Please consult a qualified healthcare professional for diagnosis and treatment.
+    </div>
+  </div>
+
+</div>
+
+<script>
+let radarInst, gaugeInst, barInst, donutInst;
+
+function calcBMI(w, h) { return +(w / ((h/100) ** 2)).toFixed(1); }
+
+function bmiCategory(bmi) {
+  if (bmi < 18.5) return { cat: 'Underweight', color: '#2d6a4f', pct: 5 };
+  if (bmi < 25)   return { cat: 'Normal Weight', color: '#52b788', pct: 28 };
+  if (bmi < 30)   return { cat: 'Overweight', color: '#f9c74f', pct: 58 };
+  if (bmi < 35)   return { cat: 'Obese Class I', color: '#f4a261', pct: 76 };
+  if (bmi < 40)   return { cat: 'Obese Class II', color: '#e76f51', pct: 88 };
+  return { cat: 'Obese Class III', color: '#e63946', pct: 97 };
+}
+
+function riskLevel(score) {
+  if (score < 25) return { label: 'Low', cls: 'low' };
+  if (score < 50) return { label: 'Moderate', cls: 'moderate' };
+  if (score < 75) return { label: 'High', cls: 'high' };
+  return { label: 'Critical', cls: 'critical' };
+}
+
+function riskColor(score) {
+  if (score < 25) return '#2d6a4f';
+  if (score < 50) return '#e9c46a';
+  if (score < 75) return '#f4a261';
+  return '#e63946';
+}
+
+function calcHeartRisk(inputs) {
+  let score = 0;
+  const { age, gender, systolic, diastolic, cholesterol, smoking, activity, familyHeart } = inputs;
+
+  // Age
+  if (age >= 65) score += 30;
+  else if (age >= 55) score += 20;
+  else if (age >= 45) score += 12;
+  else if (age >= 35) score += 5;
+
+  // Gender (men higher risk before 55)
+  if (gender === 'male' && age < 55) score += 8;
+  else if (gender === 'female' && age >= 55) score += 5;
+
+  // Blood pressure
+  if (systolic >= 180) score += 25;
+  else if (systolic >= 160) score += 18;
+  else if (systolic >= 140) score += 12;
+  else if (systolic >= 130) score += 6;
+
+  // Cholesterol
+  if (cholesterol >= 300) score += 20;
+  else if (cholesterol >= 240) score += 14;
+  else if (cholesterol >= 200) score += 6;
+
+  // Smoking
+  if (smoking === '2') score += 20;
+  else if (smoking === '1') score += 8;
+
+  // Activity
+  score += (3 - parseInt(activity)) * 6;
+
+  // Family history
+  if (familyHeart === '1') score += 15;
+
+  return Math.min(Math.round(score), 100);
+}
+
+function calcDiabRisk(inputs) {
+  let score = 0;
+  const { age, bmi, sugar, activity, familyDiabetes, systolic } = inputs;
+
+  // Blood sugar (most critical)
+  if (sugar >= 200) score += 40;
+  else if (sugar >= 126) score += 30;
+  else if (sugar >= 100) score += 15;
+  else score += 0;
+
+  // BMI
+  if (bmi >= 35) score += 20;
+  else if (bmi >= 30) score += 14;
+  else if (bmi >= 25) score += 8;
+
+  // Age
+  if (age >= 60) score += 12;
+  else if (age >= 45) score += 8;
+  else if (age >= 35) score += 4;
+
+  // BP (hypertension linked to insulin resistance)
+  if (systolic >= 140) score += 8;
+  else if (systolic >= 130) score += 4;
+
+  // Activity
+  score += (3 - parseInt(activity)) * 5;
+
+  // Family history
+  if (familyDiabetes === '1') score += 18;
+
+  return Math.min(Math.round(score), 100);
+}
+
+function calcObesityRisk(inputs) {
+  const { bmi, activity, age } = inputs;
+
+  let score = 0;
+
+  // BMI is primary
+  if (bmi >= 40) score += 60;
+  else if (bmi >= 35) score += 48;
+  else if (bmi >= 30) score += 36;
+  else if (bmi >= 27) score += 22;
+  else if (bmi >= 25) score += 14;
+  else if (bmi >= 18.5) score += 5;
+  else score += 18; // underweight
+
+  // Activity
+  score += (3 - parseInt(activity)) * 8;
+
+  // Age (metabolism slows)
+  if (age >= 60) score += 10;
+  else if (age >= 45) score += 6;
+
+  return Math.min(Math.round(score), 100);
+}
+
+function animateCount(el, target) {
+  let curr = 0;
+  const step = Math.ceil(target / 40);
+  const iv = setInterval(() => {
+    curr = Math.min(curr + step, target);
+    el.textContent = curr;
+    if (curr >= target) clearInterval(iv);
+  }, 25);
+}
+
+function assess() {
+  const age = parseInt(document.getElementById('age').value) || 40;
+  const gender = document.getElementById('gender').value;
+  const weight = parseFloat(document.getElementById('weight').value) || 70;
+  const height = parseFloat(document.getElementById('height').value) || 170;
+  const sugar = parseFloat(document.getElementById('sugar').value) || 90;
+  const cholesterol = parseFloat(document.getElementById('cholesterol').value) || 180;
+  const systolic = parseInt(document.getElementById('systolic').value);
+  const diastolic = parseInt(document.getElementById('diastolic').value);
+  const smoking = document.getElementById('smoking').value;
+  const activity = document.getElementById('activity').value;
+  const familyHeart = document.getElementById('familyHeart').value;
+  const familyDiabetes = document.getElementById('familyDiabetes').value;
+
+  const bmi = calcBMI(weight, height);
+  const bmiInfo = bmiCategory(bmi);
+
+  const inputs = { age, gender, weight, height, bmi, sugar, cholesterol, systolic, diastolic, smoking, activity, familyHeart, familyDiabetes };
+
+  const heartRisk = calcHeartRisk(inputs);
+  const diabRisk = calcDiabRisk(inputs);
+  const obRisk = calcObesityRisk(inputs);
+  const overall = Math.round((heartRisk * 0.4 + diabRisk * 0.35 + obRisk * 0.25));
+
+  const overallInfo = riskLevel(overall);
+
+  // BMI display
+  document.getElementById('bmiVal').textContent = bmi;
+  document.getElementById('bmiVal').style.color = bmiInfo.color;
+  document.getElementById('bmiCat').textContent = bmiInfo.cat;
+  document.getElementById('bmiCat').style.color = bmiInfo.color;
+  setTimeout(() => {
+    document.getElementById('bmiPointer').style.left = bmiInfo.pct + '%';
+  }, 400);
+
+  // Overall
+  const oFill = document.getElementById('overallFill');
+  oFill.style.background = `linear-gradient(to right, #2d6a4f, ${riskColor(overall)})`;
+  setTimeout(() => { oFill.style.width = overall + '%'; }, 100);
+  document.getElementById('overallScoreTxt').textContent = overall + '/100';
+  document.getElementById('overallScoreTxt').style.color = riskColor(overall);
+  const ob = document.getElementById('overallBadge');
+  ob.textContent = overallInfo.label + ' Risk';
+  ob.className = 'overall-risk-badge risk-label ' + overallInfo.cls;
+
+  // Heart card
+  animateCount(document.getElementById('heartScore'), heartRisk);
+  const hl = riskLevel(heartRisk);
+  document.getElementById('heartLabel').textContent = hl.label;
+  document.getElementById('heartLabel').className = 'risk-label ' + hl.cls;
+  setTimeout(() => { document.getElementById('heartBar').style.width = heartRisk + '%'; }, 200);
+  document.getElementById('heartDesc').textContent =
+    heartRisk >= 75 ? 'Critical — Immediate cardiology consultation recommended.' :
+    heartRisk >= 50 ? 'Elevated — Monitor BP and cholesterol regularly.' :
+    heartRisk >= 25 ? 'Moderate — Adopt heart-healthy lifestyle habits.' :
+    'Your cardiovascular risk is well-managed.';
+
+  // Diabetes card
+  animateCount(document.getElementById('diabScore'), diabRisk);
+  const dl = riskLevel(diabRisk);
+  document.getElementById('diabLabel').textContent = dl.label;
+  document.getElementById('diabLabel').className = 'risk-label ' + dl.cls;
+  setTimeout(() => { document.getElementById('diabBar').style.width = diabRisk + '%'; }, 200);
+  document.getElementById('diabDesc').textContent =
+    sugar >= 126 ? `Blood sugar ${sugar} mg/dL indicates possible diabetes. Consult a doctor.` :
+    sugar >= 100 ? `Prediabetic range detected (${sugar} mg/dL). Monitor closely.` :
+    `Blood sugar normal (${sugar} mg/dL).`;
+
+  // Obesity card
+  animateCount(document.getElementById('obScore'), obRisk);
+  const ol = riskLevel(obRisk);
+  document.getElementById('obLabel').textContent = ol.label;
+  document.getElementById('obLabel').className = 'risk-label ' + ol.cls;
+  setTimeout(() => { document.getElementById('obBar').style.width = obRisk + '%'; }, 200);
+  document.getElementById('obDesc').textContent = `BMI ${bmi} — ${bmiInfo.cat}. ` +
+    (bmi >= 30 ? 'Weight reduction strongly advised.' :
+     bmi >= 25 ? 'Lifestyle adjustments can bring BMI to normal range.' :
+     bmi < 18.5 ? 'Underweight — consult a nutritionist.' :
+     'BMI is in the healthy range.');
+
+  // Destroy old charts
+  [radarInst, gaugeInst, barInst, donutInst].forEach(c => c && c.destroy());
+
+  const fontMono = { family: 'DM Mono' };
+  const gridColor = '#e0dbd0';
+  const tickColor = '#8a8070';
+
+  // Radar
+  radarInst = new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: {
+      labels: ['Heart Risk', 'Diabetes Risk', 'Obesity Risk', 'BP Risk', 'Lifestyle Risk'],
+      datasets: [{
+        label: 'Your Risk',
+        data: [
+          heartRisk,
+          diabRisk,
+          obRisk,
+          systolic > 140 ? 75 : systolic > 130 ? 50 : systolic > 120 ? 25 : 10,
+          (3 - parseInt(activity)) * 25 + parseInt(smoking) * 15
+        ],
+        backgroundColor: 'rgba(230,57,70,0.12)',
+        borderColor: '#e63946',
+        borderWidth: 2,
+        pointBackgroundColor: ['#e63946','#e07b39','#2a9d8f','#cc44aa','#4466cc'],
+        pointRadius: 5,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        r: {
+          min: 0, max: 100,
+          grid: { color: gridColor },
+          angleLines: { color: gridColor },
+          ticks: { display: false },
+          pointLabels: { color: tickColor, font: { size: 10, family: 'DM Mono' } }
+        }
+      }
+    }
+  });
+
+  // Gauge-style bar chart for vitals
+  const sysNorm = Math.min((systolic / 180) * 100, 100);
+  const bpNorm = Math.min((diastolic / 120) * 100, 100);
+  const sugarNorm = Math.min((sugar / 200) * 100, 100);
+  const cholNorm = Math.min((cholesterol / 300) * 100, 100);
+  const bmiNorm = Math.min(((bmi - 10) / 30) * 100, 100);
+
+  gaugeInst = new Chart(document.getElementById('gaugeChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Systolic BP', 'Diastolic BP', 'Blood Sugar', 'Cholesterol', 'BMI'],
+      datasets: [
+        {
+          label: 'Your Value',
+          data: [sysNorm, bpNorm, sugarNorm, cholNorm, bmiNorm],
+          backgroundColor: [sysNorm>66?'#e63946':sysNorm>44?'#f4a261':'#52b788',
+            bpNorm>66?'#e63946':bpNorm>44?'#f4a261':'#52b788',
+            sugarNorm>63?'#e63946':sugarNorm>50?'#f4a261':'#52b788',
+            cholNorm>66?'#e63946':cholNorm>44?'#f4a261':'#52b788',
+            bmiNorm>66?'#e63946':bmiNorm>44?'#f4a261':'#52b788'],
+          borderRadius: 4,
+          borderSkipped: false,
+        },
+        {
+          label: 'Normal Max',
+          data: [72, 66, 50, 66, 50],
+          backgroundColor: 'rgba(42,157,143,0.15)',
+          borderColor: 'rgba(42,157,143,0.5)',
+          borderWidth: 1,
+          borderRadius: 4,
+          borderSkipped: false,
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: tickColor, font: { size: 10, family: 'DM Mono' } } } },
+      scales: {
+        x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 9, family: 'DM Mono' } } },
+        y: { max: 100, grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 9, family: 'DM Mono' }, callback: v => v + '%' } }
+      }
+    }
+  });
+
+  // Bar chart — factor contributions
+  barInst = new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Heart', 'Diabetes', 'Obesity'],
+      datasets: [
+        { label: 'Genetic/Age', data: [
+          (age >= 55 ? 25 : age >= 45 ? 15 : 5) + parseInt(familyHeart) * 15,
+          (age >= 45 ? 10 : 4) + parseInt(familyDiabetes) * 18,
+          (age >= 60 ? 10 : 5)
+        ], backgroundColor: '#cc88ff99', borderColor: '#cc88ff', borderWidth: 1, borderRadius: 4 },
+        { label: 'Vitals', data: [
+          (systolic > 140 ? 18 : 8) + (cholesterol > 240 ? 16 : 6),
+          (sugar > 126 ? 38 : sugar > 100 ? 18 : 4),
+          Math.round((bmi - 18.5) * 2)
+        ].map(v => Math.max(0, Math.min(v, 40))), backgroundColor: '#e6394699', borderColor: '#e63946', borderWidth: 1, borderRadius: 4 },
+        { label: 'Lifestyle', data: [
+          parseInt(smoking) * 10 + (3 - parseInt(activity)) * 6,
+          (3 - parseInt(activity)) * 5,
+          (3 - parseInt(activity)) * 8
+        ], backgroundColor: '#e07b3999', borderColor: '#e07b39', borderWidth: 1, borderRadius: 4 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { stacked: true, grid: { color: gridColor }, ticks: { color: tickColor, font: fontMono } },
+        y: { stacked: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor, font: fontMono } }
+      },
+      plugins: { legend: { labels: { color: tickColor, font: { size: 10, family: 'DM Mono' } } } }
+    }
+  });
+
+  // Donut — overall health breakdown
+  donutInst = new Chart(document.getElementById('donutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Heart Risk', 'Diabetes Risk', 'Obesity Risk', 'Healthy Margin'],
+      datasets: [{
+        data: [heartRisk * 0.4, diabRisk * 0.35, obRisk * 0.25, Math.max(0, 100 - overall)],
+        backgroundColor: ['#e6394699','#e07b3999','#2a9d8f99','#e0dbd0'],
+        borderColor: ['#e63946','#e07b39','#2a9d8f','#c8c2b8'],
+        borderWidth: 1.5,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '62%',
+      plugins: {
+        legend: { position: 'right', labels: { color: tickColor, font: { size: 10, family: 'DM Mono' }, padding: 10, boxWidth: 10 } }
+      }
+    }
+  });
+
+  // Recommendations
+  const recs = { heart: [], diabetes: [], obesity: [] };
+
+  if (heartRisk >= 50) {
+    recs.heart.push('Consult a cardiologist for a detailed cardiovascular assessment.');
+    recs.heart.push('Target blood pressure below 130/80 mmHg through diet and medication if needed.');
+  }
+  if (cholesterol > 200) recs.heart.push('Reduce saturated fats; consider statin therapy if cholesterol > 240 mg/dL.');
+  if (smoking === '2') recs.heart.push('Quit smoking — it is the single most impactful step to reduce heart risk.');
+  if (parseInt(activity) < 2) recs.heart.push('Aim for 150 min/week of moderate aerobic exercise (brisk walking, cycling).');
+  if (recs.heart.length === 0) recs.heart.push('Maintain current heart-healthy habits and get annual check-ups.');
+
+  if (sugar >= 126) recs.diabetes.push('Fasting sugar ≥126 mg/dL may indicate diabetes — get an HbA1c test immediately.');
+  else if (sugar >= 100) recs.diabetes.push('Prediabetic range: reduce refined carbs, increase fibre and physical activity.');
+  if (bmi >= 25) recs.diabetes.push('Weight loss of just 5–7% body weight significantly reduces Type 2 diabetes risk.');
+  if (familyDiabetes === '1') recs.diabetes.push('Family history detected — annual diabetes screening is strongly advised.');
+  if (recs.diabetes.length === 0) recs.diabetes.push('Blood sugar is normal. Maintain a low-glycaemic diet and active lifestyle.');
+
+  if (bmi >= 30) recs.obesity.push('Seek a structured weight management program with a dietician and physician.');
+  else if (bmi >= 25) recs.obesity.push('Target a caloric deficit of 300–500 kcal/day through diet modification.');
+  if (parseInt(activity) === 0) recs.obesity.push('Begin with 20–30 min daily walks and gradually increase intensity.');
+  recs.obesity.push('Track food intake using an app and avoid processed/high-sugar foods.');
+  if (recs.obesity.length === 1) recs.obesity.push('Your weight is in a healthy range — maintain it with balanced nutrition.');
+
+  const recHTML = [
+    { title: '❤️ Heart Disease', color: '#e63946', items: recs.heart },
+    { title: '🩸 Diabetes', color: '#e07b39', items: recs.diabetes },
+    { title: '⚖️ Obesity', color: '#2a9d8f', items: recs.obesity },
+  ].map(g => `
+    <div class="rec-group">
+      <div class="rec-group-title">
+        <div class="dot" style="background:${g.color}"></div>
+        ${g.title}
+      </div>
+      ${g.items.map((t, i) => `
+        <div class="rec-item">
+          <span class="rec-num">0${i + 1}</span>
+          <span class="rec-text">${t}</span>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+
+  document.getElementById('recContent').innerHTML = recHTML;
+
+  const resultsEl = document.getElementById('results');
+  resultsEl.classList.add('show');
+  setTimeout(() => resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+</script>
+</body>
+</html>
